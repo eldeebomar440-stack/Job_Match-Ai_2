@@ -175,11 +175,13 @@ export default function JobMatchPlatform() {
   const handleMatchCVJobs = async () => {
     if (!cvData) return;
     setLoading(true);
+    setMatchedJobs([]); // تفريغ النتائج القديمة
     try {
       const res = await fetch(`${API_BASE}/api/match-cv-jobs`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...cvData, country_code: country }),
+        cache: "no-store",
       });
       if (!res.ok) throw new Error("Failed to match jobs");
       const data = await res.json();
@@ -194,6 +196,7 @@ export default function JobMatchPlatform() {
   const handleManualMatch = async () => {
     if (!manualSkills.trim()) return;
     setLoading(true);
+    setMatchedJobs([]); // تفريغ النتائج القديمة
     try {
       const res = await fetch(`${API_BASE}/api/manual-recommendations`, {
         method: "POST",
@@ -204,6 +207,7 @@ export default function JobMatchPlatform() {
           career_level: manualLevel,
           country_code: country,
         }),
+        cache: "no-store",
       });
       if (!res.ok) throw new Error("Failed to fetch recommendations");
       const data = await res.json();
@@ -217,9 +221,18 @@ export default function JobMatchPlatform() {
 
   const handleLiveSearch = async () => {
     setLoading(true);
+    setLiveJobs([]); // تفريغ النتائج القديمة عشان الشاشة تتحدث
     try {
       const res = await fetch(
-        `${API_BASE}/api/live-jobs?query=${encodeURIComponent(searchQuery)}&country=${encodeURIComponent(country)}`
+        `${API_BASE}/api/live-jobs?query=${encodeURIComponent(searchQuery)}&country=${encodeURIComponent(country)}`,
+        {
+          method: "GET",
+          cache: "no-store", // منع Next.js من حفظ النتيجة القديمة
+          headers: {
+            "Cache-Control": "no-cache, no-store, must-revalidate",
+            Pragma: "no-cache",
+          },
+        }
       );
       if (!res.ok) throw new Error("Failed to search live jobs");
       const data = await res.json();
