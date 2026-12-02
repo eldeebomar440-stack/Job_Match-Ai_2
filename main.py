@@ -95,13 +95,22 @@ async def manual_recommendations(data: dict):
         "skills": skills_list,
         "skills_text": skills_string,
         "experience_level": float(data.get("experience_years", 0)),
-        "career_level": data.get("career_level", "Entry Level")
+        "career_level": data.get("career_level", "Entry Level"),
+        "role": "Tech Professional"
     }
     
+    # --- التعديلات المضافة لجلب الوظائف الجديدة وتحويلها لـ DataFrame ---
+    search_query = " ".join(skills_list[:2]) if skills_list else skills_string
+    live_jobs = fetch_live_jobs(search_query, data.get("country_code", "eg"))
+    if not live_jobs:
+        return {"jobs": []}
+    jobs_df = pd.DataFrame(live_jobs)
+    # --------------------------------------------------------------------
+
     # 4. استدعاء الدالة اللي عدلناها (تأكد إن اسم المتغير بتاع الوظائف عندك مطابق)
     results = calculate_match_score(cv_data, jobs_df) 
     
-    return {"jobs": results}
+    return {"jobs": results[:12]}
             
     cv_data = {
         "skills_text": " ; ".join(extracted_list) if extracted_list else cleaned_manual,
@@ -166,4 +175,4 @@ def build_cv_docx(req: CVBuilderRequest):
         bio,
         media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         headers={"Content-Disposition": f"attachment; filename={filename}"}
-    ) 
+    )
